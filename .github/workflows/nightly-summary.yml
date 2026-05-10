@@ -1,0 +1,30 @@
+name: Nightly Session Summary
+
+on:
+  schedule:
+    - cron: '0 18 * * 1-5' # JST 3:00 AM、平日のみ
+  workflow_dispatch: # 手動実行も可能
+
+jobs:
+  summarize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # 24時間以内のコミットを遡れるよう全履歴取得
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Run summarizer
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
+          NOTION_INBOX_PAGE_ID: ${{ secrets.NOTION_INBOX_PAGE_ID }}
+        run: node scripts/summarize.js
